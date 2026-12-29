@@ -34,6 +34,16 @@ def parsear(codigo: str | None) -> tuple[int, str] | None:
     return int(coincidencia.group("numero")), coincidencia.group("letra")
 
 
+def codigo_camelot(tonica: int, modo: str) -> str:
+    """Tónica (0 = do) y modo → código de la rueda.
+
+    >>> codigo_camelot(9, "menor"), codigo_camelot(0, "mayor")
+    ('8A', '8B')
+    """
+    relativa = tonica if modo == "mayor" else tonica + 3
+    return f"{(8 + 7 * relativa - 1) % 12 + 1}{'B' if modo == 'mayor' else 'A'}"
+
+
 def _distancia_rueda(numero_a: int, numero_b: int) -> int:
     """Pasos con signo entre dos posiciones de la rueda, en el rango -6..5."""
     bruta = (numero_b - numero_a) % 12

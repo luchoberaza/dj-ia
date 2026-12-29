@@ -19,3 +19,11 @@ htmlcov/
 # windows
 Thumbs.db
 desktop.ini
+
+# análisis: la música, los modelos y la base de cada local no van al repo
+modelos/
+*.db
+*.mp3
+*.wav
+*.flac
+*.m4a

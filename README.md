@@ -12,20 +12,21 @@ rompa la noche**.
 > que es justo donde el software le gana al DJ promedio.
 
 Diseño completo: [`docs/superpowers/specs/2026-08-17-dj-ia-diseno.md`](docs/superpowers/specs/2026-08-17-dj-ia-diseno.md)
-Hallazgos de la implementación: [`docs/hallazgos-etapa-1.md`](docs/hallazgos-etapa-1.md)
+Hallazgos de la implementación: [etapa 1](docs/hallazgos-etapa-1.md) ·
+[etapa 3](docs/hallazgos-etapa-3.md)
 
 ## Estado
 
-Construida la **etapa 1**: el núcleo de decisión y sus tests de propiedad. Es la pieza
-que decide si el proyecto sirve, y se valida **en seco** — sin audio, sin reproductor,
+Construidas las **etapas 1 a 3**. La 1 es el núcleo de decisión y sus tests de
+propiedad: es la pieza que decide si el proyecto sirve, y se valida **en seco** — sin audio, sin reproductor,
 sin nube.
 
 | Etapa | Estado |
 |---|---|
 | 1. Núcleo de decisión + invariantes | ✅ construido |
 | 2. Destilador de corpus + auditoría de configuración | ✅ construido — **falta el corpus real** (ver abajo) |
-| 3. Analizador de biblioteca (Essentia + madmom) | pendiente |
-| 4. Auditoría de sets generados sobre catálogo real | pendiente (necesita 2 y 3) |
+| 3. Analizador de biblioteca (Beat This! + librosa) | ✅ construido — **falta ajustarlo con música real** (ver abajo) |
+| 4. Auditoría de sets generados sobre catálogo real | pendiente (necesita música real) |
 | 5. Nube + votación | pendiente |
 | 6. Agente reproductor y costura | pendiente |
 | 7. Modo degradado y observabilidad | pendiente |
@@ -37,7 +38,14 @@ bloqueado por el riesgo **R2** (términos de servicio de las fuentes). Ver
 `datos/` es sintético y lo generó el propio motor: **sirve para demostrar el formato y
 nada más** — calibrar con él sería circular.
 
-Lo construido es una **librería pura**: sin audio, sin red, sin base de datos. Corre
+**La etapa 3 se probó solo con temas generados por código.** Acierta el tempo, la
+tonalidad y los puntos de mezcla porque la batería es limpia y no canta nadie: es una
+condición necesaria, no una prueba de que ande con música de verdad. La escala de
+energía, en particular, está sin calibrar. Ver
+[`docs/hallazgos-etapa-3.md`](docs/hallazgos-etapa-3.md).
+
+El núcleo es una **librería pura**: sin audio, sin red, sin base de datos. El analizador
+vive aparte, en `dj/analisis/`, y el núcleo no lo importa nunca. Corre
 igual en la nube y en el agente del local, que es lo que hace trivial el modo sin
 internet.
 
@@ -58,6 +66,21 @@ python -m venv .venv
 
 La salida marca cada transición: `≈≈` costura larga · `≈` costura corta · `|` corte en
 break · `‖` corte con puente · `★` cedió al voto.
+
+## Analizar música
+
+```bash
+.venv/Scripts/pip install -e ".[analisis]"      # torch y librosa: pesan
+.venv/Scripts/python -m dj.cli_biblioteca analizar "D:/Musica"
+.venv/Scripts/python -m dj.cli_biblioteca revisar
+.venv/Scripts/python -m dj.cli_biblioteca corregir 3f2a genero cumbia
+.venv/Scripts/python -m dj.cli --biblioteca biblioteca.db --duracion 60
+```
+
+La música va en carpetas con el nombre del género (`cumbia/`, `cuarteto/`…); si no, el
+género se lee del tag. **Un tema sin género no se programa**: queda primero en la cola de
+revisión. La primera vez se descargan los modelos (90 MB) a `modelos/`. Se puede cortar y
+volver a correr: sigue desde donde quedó, y lo corregido a mano no se pisa.
 
 ## Qué hace, medido
 
@@ -95,6 +118,17 @@ aprendizaje.py   nivel 2: corregirse con lo que se mide, no con lo que se opina
 catalogo_demo.py catálogo sintético de boliche argentino, reproducible
 cli.py           generación en seco de una noche entera
 cli_corpus.py    destilar un corpus · auditar catálogo y grafo
+cli_biblioteca.py  analizar la música del local · revisar · corregir
+
+analisis/        etapa 3, con dependencias pesadas y aislada del núcleo
+  audio.py       leer cualquier formato; la huella que identifica al tema por su sonido
+  pulso.py       tempo, grilla de pulsos, compás, octava y su confianza
+  tono.py        tonalidad Camelot y su confianza
+  forma.py       puntos de mezcla, sonoridad y energía
+  generos.py     del género del tag al género del grafo
+  analizador.py  el pipeline de un archivo; decide si se puede costurar
+  biblioteca.py  SQLite: lo medido, lo corregido y la cola de revisión
+  sintetico.py   temas generados con respuesta conocida, para probar todo lo anterior
 ```
 
 Las dos ideas que sostienen todo:

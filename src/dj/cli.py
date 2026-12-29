@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 
 from .catalogo_demo import (
     atractor_demo,
@@ -20,6 +21,7 @@ from .catalogo_demo import (
     politica_boliche,
     senales_demo,
 )
+from .deseabilidad import Senales
 from .invariantes import verificar
 from .planificador import generar_noche
 
@@ -48,13 +50,28 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="género que el público vota (simula el caso difícil: bajar el tempo)",
     )
+    parser.add_argument(
+        "--biblioteca",
+        default=None,
+        help="usar los temas analizados con dj-biblioteca en vez del catálogo sintético",
+    )
     parser.add_argument("--motivos", action="store_true", help="mostrar el desglose de costos")
     args = parser.parse_args(argv)
 
-    catalogo = catalogo_demo(args.catalogo, args.semilla)
     politica = politica_boliche()
     grafo = grafo_boliche()
-    senales = senales_demo(catalogo, args.semilla)
+    if args.biblioteca:
+        from .analisis.biblioteca import Biblioteca
+
+        if not Path(args.biblioteca).is_file():
+            print(f"No existe la biblioteca {args.biblioteca}", file=sys.stderr)
+            return 1
+        with Biblioteca(args.biblioteca) as biblioteca:
+            catalogo = biblioteca.catalogo()
+        senales = Senales()  # un local nuevo no tiene histórico, y no se inventa
+    else:
+        catalogo = catalogo_demo(args.catalogo, args.semilla)
+        senales = senales_demo(catalogo, args.semilla)
     emergencia = emergencia_demo(catalogo, politica)
     atractor = atractor_demo(catalogo, args.votos) if args.votos else None
 
@@ -95,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"{_formato_reloj(paso.minuto_inicio)} "
             f"{_SIMBOLO.get(paso.transicion.value, '  ')}{marca} "
-            f"{paso.pista.bpm:5.1f}  {paso.pista.camelot:>3}  "
+            f"{paso.pista.bpm:5.1f}  {paso.pista.camelot or '—':>3}  "
             f"E{paso.pista.energia:<4.1f} {paso.pista.genero:<12} "
             f"{paso.pista.titulo}{ruta}"
         )

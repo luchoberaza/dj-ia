@@ -11,10 +11,22 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+analisis = [
+    "beat-this>=1.1",
+    "librosa>=0.11",
+    "mutagen>=1.47",
+    "numpy>=2",
+    "pyloudnorm>=0.1.1",
+    "scipy>=1.14",
+    "soundfile>=0.13",
+    "soxr>=0.5",
+    "torch>=2.6",
+]
 
 [project.scripts]
 generar-noche = "dj.cli:main"
 dj-corpus = "dj.cli_corpus:main"
+dj-biblioteca = "dj.cli_biblioteca:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
