@@ -67,6 +67,17 @@ python -m venv .venv
 La salida marca cada transición: `≈≈` costura larga · `≈` costura corta · `|` corte en
 break · `‖` corte con puente · `★` cedió al voto.
 
+## Escucharlo: música de YouTube
+
+```bash
+.venv/Scripts/python -m dj.online.servidor
+```
+
+Abre una página donde el DJ pasa temas desde YouTube, sin descargar nada y sin pagar. Se le
+pegan listas públicas, una por género. No necesita el extra `[analisis]`. Es para uso
+personal y los temas no se enciman: qué se puede y qué no, en
+[`docs/musica-online.md`](docs/musica-online.md).
+
 ## Analizar música
 
 ```bash
@@ -119,6 +130,8 @@ catalogo_demo.py catálogo sintético de boliche argentino, reproducible
 cli.py           generación en seco de una noche entera
 cli_corpus.py    destilar un corpus · auditar catálogo y grafo
 cli_biblioteca.py  analizar la música del local · revisar · corregir
+
+online/          música de YouTube: catálogo, noche en vivo, servidor local y página
 
 analisis/        etapa 3, con dependencias pesadas y aislada del núcleo
   audio.py       leer cualquier formato; la huella que identifica al tema por su sonido

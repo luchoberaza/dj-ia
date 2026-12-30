@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DJ</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <h1>DJ</h1>
+  <p id="situacion" role="status">Cargando…</p>
+  <nav>
+    <button id="ver-musica" type="button" aria-expanded="false" aria-controls="musica">Música</button>
+  </nav>
+</header>
+
+<section id="arranque" aria-label="Empezar la noche">
+  <label>Dura
+    <select id="duracion">
+      <option value="30">media hora</option>
+      <option value="60" selected>1 hora</option>
+      <option value="120">2 horas</option>
+      <option value="240">4 horas</option>
+      <option value="360">6 horas</option>
+    </select>
+  </label>
+  <label>Cada tema suena
+    <select id="tope">
+      <option value="90">1 minuto y medio</option>
+      <option value="150" selected>2 minutos y medio</option>
+      <option value="">entero</option>
+    </select>
+  </label>
+  <button id="empezar" class="fuerte" type="button">Empezar la noche</button>
+</section>
+
+<section id="curva" aria-label="La noche" hidden>
+  <svg id="dibujo" role="img" aria-label="Tempo a lo largo de la noche"></svg>
+</section>
+
+<main id="cabina">
+  <article class="plato" data-plato="0">
+    <div class="pantalla"><div id="video-0"></div></div>
+    <div class="ficha"></div>
+  </article>
+  <article class="plato" data-plato="1">
+    <div class="pantalla"><div id="video-1"></div></div>
+    <div class="ficha"></div>
+  </article>
+</main>
+
+<section id="mandos" aria-label="Mandos" hidden>
+  <div class="grupo">
+    <button id="pausa" type="button">Pausar</button>
+    <button id="saltar" type="button">Pasar al siguiente</button>
+    <button id="pulso" type="button" title="Tecla T">Marcar el pulso</button>
+    <button id="parar" type="button" class="suave">Terminar la noche</button>
+  </div>
+  <div class="grupo" id="pedidos" aria-label="Qué pide la gente">
+    <span>Piden</span>
+    <button type="button" data-energia="1">Subir</button>
+    <button type="button" data-energia="-1">Bajar</button>
+  </div>
+</section>
+
+<section id="viene" hidden>
+  <h2>Qué viene</h2>
+  <ol id="cola"></ol>
+</section>
+
+<section id="musica" hidden>
+  <h2>Música</h2>
+  <form id="alta">
+    <label class="ancho">Link de una lista o de un tema de YouTube
+      <input id="link" type="url" required placeholder="https://www.youtube.com/playlist?list=…">
+    </label>
+    <label>Género <select id="genero"></select></label>
+    <button class="fuerte" type="submit">Agregar</button>
+  </form>
+  <div id="lector" hidden><div id="video-lector"></div></div>
+  <p id="aviso-carga" role="status"></p>
+  <div class="tabla"><table>
+    <thead><tr><th>Tema</th><th>Género</th><th>BPM</th><th>Entra en</th><th></th></tr></thead>
+    <tbody id="lista"></tbody>
+  </table></div>
+</section>
+
+<p id="error" role="alert" hidden></p>
+<script src="/app.js"></script>
+</body>
+</html>

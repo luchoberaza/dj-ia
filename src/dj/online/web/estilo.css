@@ -1,0 +1,95 @@
+/* La cabina se usa a oscuras: fondo apagado, un solo color encendido, y ese color
+   significa siempre lo mismo: lo que está sonando. */
+:root {
+  --fondo: #101513;
+  --mueble: #18201d;
+  --borde: #2b3632;
+  --texto: #e6ebe4;
+  --tenue: #93a199;
+  --suena: #ffb000;
+  --mal: #ff8a73;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto; max-width: 1180px; padding: 20px 24px 64px;
+  background: var(--fondo); color: var(--texto);
+  font: 16px/1.45 Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1, h2 { margin: 0; font-weight: 600; font-stretch: 75%; }
+h1 { font-size: 34px; line-height: 1; }
+h2 { font-size: 20px; margin-bottom: 10px; }
+header { display: flex; align-items: center; gap: 20px; margin-bottom: 20px; }
+header p { margin: 0; flex: 1; color: var(--tenue); }
+
+button, select, input {
+  font: inherit; color: inherit; background: var(--mueble);
+  border: 1px solid var(--borde); border-radius: 4px; padding: 9px 14px; min-height: 44px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--tenue); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; }
+button.fuerte { background: var(--texto); color: var(--fondo); border-color: var(--texto); font-weight: 600; }
+button.suave { background: none; color: var(--tenue); }
+:focus-visible { outline: 2px solid var(--suena); outline-offset: 2px; }
+label { display: grid; gap: 5px; color: var(--tenue); font-size: 14px; }
+label select, label input { color: var(--texto); font-size: 16px; }
+
+#arranque { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 22px; }
+#curva { margin-bottom: 18px; }
+#dibujo { display: block; width: 100%; height: 132px; }
+#dibujo text { fill: var(--tenue); font-size: 13px; }
+
+#cabina { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.pantalla { aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--borde); }
+.pantalla iframe { display: block; width: 100%; height: 100%; border: 0; }
+.plato { border-top: 4px solid var(--borde); padding-top: 12px; transition: border-color .3s; }
+.plato.suena { border-top-color: var(--suena); }
+.ficha { min-height: 118px; padding-top: 12px; }
+.ficha .estado { color: var(--tenue); font-size: 14px; }
+.plato.suena .estado { color: var(--suena); }
+.ficha .linea { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.ficha .tema { font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+.ficha .bpm { font-size: 30px; line-height: 1; white-space: nowrap; }
+.ficha .bpm small { font-size: 14px; color: var(--tenue); }
+.ficha p { margin: 4px 0 0; color: var(--tenue); }
+
+#mandos { display: grid; gap: 12px; margin: 16px 0 28px; }
+.grupo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grupo span { color: var(--tenue); margin-right: 4px; }
+#pedidos button.pedido { border-color: var(--texto); }
+
+#cola { list-style: none; margin: 0; padding: 0; }
+#cola li {
+  display: grid; grid-template-columns: 70px 1fr auto; gap: 14px; align-items: baseline;
+  padding: 10px 0; border-top: 1px solid var(--borde);
+}
+#cola .porque { color: var(--tenue); font-size: 14px; }
+
+#musica { margin-top: 32px; }
+#alta { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+#alta .ancho { flex: 1 1 340px; }
+#lector { width: 320px; height: 200px; margin-top: 12px; }
+#lector iframe { width: 100%; height: 100%; border: 0; }
+.tabla { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 400; color: var(--tenue); font-size: 14px; }
+th, td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--borde); }
+td input { width: 84px; min-height: 36px; padding: 4px 8px; }
+td select, td button { min-height: 36px; padding: 4px 8px; }
+tr.fuera { opacity: .55; }
+td small { display: block; color: var(--tenue); }
+#error { position: sticky; bottom: 12px; padding: 12px 16px; background: var(--mueble);
+  border: 1px solid var(--mal); color: var(--mal); }
+
+@media (max-width: 720px) {
+  body { padding: 14px 14px 48px; }
+  #cabina { grid-template-columns: 1fr; }
+  .ficha { min-height: 0; padding-bottom: 8px; }
+  #cola li { grid-template-columns: 56px 1fr; }
+  #cola li .bpm { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

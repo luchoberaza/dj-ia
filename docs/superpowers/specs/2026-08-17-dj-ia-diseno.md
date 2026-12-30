@@ -76,6 +76,8 @@ gana la opción conservadora.
 | D9 | El voto es un **destino**, no una instrucción | Es la diferencia entre este producto y un jukebox |
 | D10 | El gusto se aprende de **corpus de sets reales**, no de un DJ local | Ver §11 |
 
+> ⚠️ **D4 ampliada el 29-dic-2026.** La primera opción pasa a ser música online, por pedido de Luciano. Qué permite cada servicio y cómo quedó: `docs/musica-online.md`.
+
 ## 5. Arquitectura general
 
 ```

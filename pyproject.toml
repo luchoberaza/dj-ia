@@ -27,9 +27,13 @@ analisis = [
 generar-noche = "dj.cli:main"
 dj-corpus = "dj.cli_corpus:main"
 dj-biblioteca = "dj.cli_biblioteca:main"
+dj-online = "dj.online.servidor:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"dj.online" = ["web/*"]
