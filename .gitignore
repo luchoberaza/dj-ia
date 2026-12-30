@@ -22,6 +22,7 @@ desktop.ini
 
 # análisis: la música, los modelos y la base de cada local no van al repo
 modelos/
+musica/
 *.db
 *.mp3
 *.wav

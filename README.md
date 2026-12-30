@@ -67,6 +67,16 @@ python -m venv .venv
 La salida marca cada transición: `≈≈` costura larga · `≈` costura corta · `|` corte en
 break · `‖` corte con puente · `★` cedió al voto.
 
+## Mezclar canciones
+
+```bash
+.venv/Scripts/python -m dj.cli_mezcla "D:/Musica" --salida mezcla.mp3
+.venv/Scripts/python -m dj.cli_mezcla "D:/Musica" --pedir "mentiras, a-40" --segundos 40
+```
+
+Corta, repite, estira y encima las canciones de una carpeta, decidiendo solo cómo. Necesita el
+extra `[analisis]`. Cómo decide y qué falta, en [`docs/mezcla.md`](docs/mezcla.md).
+
 ## Escucharlo: música de YouTube
 
 ```bash
@@ -131,6 +141,7 @@ cli.py           generación en seco de una noche entera
 cli_corpus.py    destilar un corpus · auditar catálogo y grafo
 cli_biblioteca.py  analizar la música del local · revisar · corregir
 
+mezcla/          el DJ que mezcla archivos: partes, decidir, sonido, armar, revisar
 online/          música de YouTube: catálogo, noche en vivo, servidor local y página
 
 analisis/        etapa 3, con dependencias pesadas y aislada del núcleo

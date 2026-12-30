@@ -33,6 +33,12 @@ _TOLERANCIA_S = 0.05
 
 PULSOS_POR_COMPAS = 4
 
+#: Un pulso calza en la grilla fija si cae a menos de esto.
+_TOLERANCIA_GRILLA_S = 0.04
+
+#: Qué parte del tema tiene que calzar para aceptar que el tempo es fijo.
+_GRILLA_MINIMA = 0.6
+
 
 @dataclass(frozen=True, slots=True)
 class Pulso:
@@ -113,6 +119,54 @@ def _recta_local(pulsos: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return posicion, pendiente
 
 
+def grilla_fija(pulsos: np.ndarray) -> tuple[np.ndarray, float] | None:
+    """La grilla de tempo constante que mejor explica los pulsos, y qué parte explica.
+
+    Casi toda la música de baile se hace con metrónomo, pero en los tramos sin batería el
+    detector se corre medio pulso o cuenta al doble. Medir tramo por tramo hace creer que
+    el tempo varía; buscar una sola grilla para todo el tema deja afuera esos tramos.
+
+    None si ninguna explica la mayoría: es una banda tocando, o el tempo cambia de verdad.
+    """
+    ventanas = [np.median(np.diff(pulsos[i : i + _VENTANA])) for i in range(0, len(pulsos) - 4, 8)]
+    centro = float(np.median(ventanas))
+    largo = pulsos[-1] - pulsos[0]
+    mejor: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    for base in {round(centro * k, 4) for k in (1.0, 0.5, 2.0)} | {round(float(v), 2) for v in ventanas}:
+        if not 0.27 <= base <= 1.2:
+            continue
+        # paso tan fino que en todo el tema se corra menos de un octavo de pulso
+        intervalos = np.arange(base * 0.975, base * 1.025, base * base / largo / 8)
+        giro = np.exp(2j * np.pi * pulsos[None, :] / intervalos[:, None]).mean(axis=1)
+        i = int(np.argmax(np.abs(giro)))
+        # una grilla del doble siempre calza igual de bien: ante empate, la más lenta
+        puntos = float(np.abs(giro[i])) * (1.0 if base >= 0.95 * centro else 0.85)
+        if puntos > mejor[0]:
+            fase = float(np.angle(giro[i])) / (2 * np.pi) * intervalos[i]
+            mejor = (puntos, float(intervalos[i]), fase)
+    _, intervalo, fase = mejor
+    if intervalo == 0.0:
+        return None
+
+    # con la grilla ubicada, una recta sobre los pulsos que calzan da los decimales
+    for _ in range(3):
+        indice = np.round((pulsos - fase) / intervalo)
+        calza = np.abs(pulsos - fase - indice * intervalo) < _TOLERANCIA_GRILLA_S
+        if calza.sum() < _VENTANA:
+            return None
+        intervalo, fase = np.polyfit(indice[calza], pulsos[calza], 1)
+
+    # cuánto del tema explica: por tiempo, no por pulsos, para que un tramo contado al
+    # doble no valga el doble
+    pesos = np.minimum(np.diff(pulsos, append=pulsos[-1] + intervalo), 2 * intervalo)
+    explica = float(pesos[calza].sum() / pesos.sum())
+    if explica < _GRILLA_MINIMA:
+        return None
+    primero = int(np.ceil((pulsos[0] - fase) / intervalo - 0.25))
+    ultimo = int(np.floor((pulsos[-1] - fase) / intervalo + 0.25))
+    return fase + intervalo * np.arange(primero, ultimo + 1), explica
+
+
 def _ordenar_compases(
     pulsos: np.ndarray, primeros: np.ndarray
 ) -> tuple[np.ndarray, bool]:
@@ -138,14 +192,26 @@ def medir(
     if len(pulsos) < _VENTANA:
         return Pulso(0.0, 0.0, 1.0, pulsos, primeros, False, False, ("casi no hay pulso",))
 
-    posicion, intervalo = _recta_local(pulsos)
-    bpm_local = 60.0 / intervalo
-    bpm = float(np.median(bpm_local))
-    p5, p95 = np.percentile(bpm_local, [5, 95])
-    variacion = float((p95 - p5) / bpm)
+    fija = grilla_fija(pulsos)
+    if fija is not None:
+        posicion, coincide = fija
+        bpm = 60.0 / float(posicion[1] - posicion[0])
+        variacion = 0.0
+        if len(control):
+            # el modelo chico tiene que ver la misma grilla, no los mismos tropiezos
+            otra = grilla_fija(control)
+            coincide = max(coincide, 0.8) if otra and acuerdo(posicion, otra[0]) > 0.8 else (
+                min(coincide, acuerdo(pulsos, control))
+            )
+    else:
+        posicion, intervalo = _recta_local(pulsos)
+        bpm_local = 60.0 / intervalo
+        bpm = float(np.median(bpm_local))
+        p5, p95 = np.percentile(bpm_local, [5, 95])
+        variacion = float((p95 - p5) / bpm)
+        coincide = acuerdo(pulsos, control)
 
     primeros, claro = _ordenar_compases(posicion, primeros)
-    coincide = acuerdo(pulsos, control)
     # hasta el umbral de variación no se descuenta nada; de ahí en más cae rápido
     regular = float(np.clip(1.0 - (variacion - VARIACION_MAXIMA) / 0.06, 0.0, 1.0))
     # sin un primer tiempo claro no hay con qué alinear la frase: queda bajo el mínimo
